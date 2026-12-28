@@ -48,6 +48,7 @@ miscount rate. Every panel exports to **SVG** and **PNG (3×)**; panels c and e 
 | Huascarán Col / Summit composites | δ¹⁸O, d-excess, accumulation, dust | 1960–2019 | Weber et al. 2023; dust Weber et al. 2026 |
 | Huascarán 1993 core 2 | δ¹⁸O, particles, NO₃⁻ (thermal Aug–Jul years) | 1894–1993 | Thompson et al. 1995 |
 | Illimani 1999 deep core | NH₄⁺ | 1800–1998 | Kellerhals et al. 2010 |
+| Illimani 1999 deep core | δ¹⁸O (from δD/8) | 1771–1998 | Hoffmann et al. 2003, via Iso2k `IC03HOIL.lpd` |
 | Illimani 1999 deep core | black carbon (sub-annual → Aug–Jul years) | 1800–1998 | Osmont et al. 2019, NCEI `illimani2019rbc.txt` |
 | Illimani 2015 firn core | black carbon (sub-annual → Aug–Jul years) | 1996–2015 | Osmont et al. 2019, PANGAEA 972729 |
 | Illimani 2017 firn core | δ¹⁸O, 7 ions (sub-annual → Aug–Jul years) | 2000–2017 | Lindau et al. 2021 |
@@ -61,8 +62,9 @@ obtain it (e.g. from the Byrd Center), supply a tab-separated file `data/raw/<si
 `age_CE<TAB><variable>…` (one row per year, `NA` for missing), then add a block in `pipeline/build_dataset.py`
 modelled on the Illimani entry (id, site, lat, lon, elevation, reference, variables) and re-run the build.
 
-South of the map (24°S), no public annual series was found for Cerro Tapado, Mercedario, San Valentín or Pío XI, and the
-Cordillera Darwin firn core (2017–2020, British Antarctic Survey) is too short (searched Dec 2026). The 3-D scene still
+South of the map (24°S), no public annual series was found for Cerro Tapado, Mercedario or Pío XI, and the Cordillera
+Darwin firn core (2017–2020, British Antarctic Survey) is too short. San Valentín has a public δ¹⁸O series (1965–2005,
+Iso2k `IC08VISV.lpd`) that is not analysed here (searched Dec 2026). The 3-D scene still
 shows the original seven cores.
 
 ## Verification
@@ -83,8 +85,9 @@ Run: `tests/run_all.sh`. Rebuild data: `pipeline/fetch_data.sh && python3 pipeli
 
 * **1960–2019, CPC, DJF, lag 0:** Huascarán Col/Summit δ¹⁸O r ≈ 0.58–0.61, Huascarán 1993 core 0.53, Illimani firn
   0.66, Quelccaya firn 0.55 (all p < 0.05 after N_eff correction); Quelccaya 2003 core only 0.07. The two
-  Quelccaya 1983 cores give 0.43 and 0.45 over their shorter overlap (1960–1984, p < 0.05). ΔR (RONI − ONI) is
-  **+0.00 to +0.04 for every core and never significant**, because ONI and RONI correlate at ≈0.98 in this period.
+  Quelccaya 1983 cores give 0.43 and 0.45 over their shorter overlap (1960–1984, p < 0.05).
+  The Illimani 1999 deep core gives only 0.19 (1960–1998, n.s.), with a dating uncertainty of ±2 yr or more. ΔR (RONI − ONI) is
+  **−0.02 to +0.04 across cores and never significant**, because ONI and RONI correlate at ≈0.98 in this period.
   Seven ENSO years change class (e.g. 1992/93: neutral under ONI, El Niño under RONI because of post-Pinatubo cooling).
 * **Decomposition (panel g):** for δ¹⁸O the ENSO-relative term dominates (Huascarán Col β = 0.65, p < 0.001;
   tropical-mean β = −0.08, n.s.): the interannual δ¹⁸O signal is dynamical, *not* tropical-mean — **the central

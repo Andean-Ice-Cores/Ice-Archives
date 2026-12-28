@@ -10,7 +10,7 @@ Inputs (data/raw/):
 
 Run:  python3 pipeline/build_dataset.py
 """
-import os, json, base64, io, datetime as dt
+import os, json, base64, io, zipfile, datetime as dt
 import numpy as np, pandas as pd, h5py
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -313,16 +313,23 @@ cores.append(dict(
               ions={'NO3': V('NO₃⁻', 'ppb', series(t95, 'age_CE', 'NO3_HScore2'))})))
 
 # 6 Illimani 1999 deep core NH4 (Kellerhals et al. 2010) + refractory black carbon (Osmont et al. 2019)
+# + annual δD (Hoffmann et al. 2003, Iso2k), converted to δ18O as δD/8 (constant d-excess: r and z-scores are unaffected)
 il = rd('illimani2010nh4ann-noaa.txt')
+with zipfile.ZipFile(os.path.join(RAW, 'IC03HOIL.lpd')) as z, z.open('bag/data/IC03HOIL.paleo1measurement1.csv') as f:
+    dd = pd.read_csv(f, header=None, names=['d2H', 'year', 'depth'])
+dd['d18O'] = dd.d2H / 8
 bc99 = rd('illimani2019rbc.txt').dropna(subset=['rBC_Illi99'])
 bc99 = hydro_year(bc99[bc99.age_CE >= 1799.5833], 'age_CE', ['rBC_Illi99'])['rBC_Illi99']
 cores.append(dict(
     id='ILL99', site='Illimani', name='Illimani deep core (1999)', lat=-16.6167, lon=-67.7667, elev=6300,
-    country='Bolivia', ref='Kellerhals et al. (2010) JGR 115:D16123; black carbon: Osmont et al. (2019) Clim. Past 15:579', doi='10.1029/2009JD012603',
+    country='Bolivia', ref='Kellerhals et al. (2010) JGR 115:D16123; δ18O: Hoffmann et al. (2003) GRL 30:1179, via Iso2k; '
+        'black carbon: Osmont et al. (2019) Clim. Past 15:579', doi='10.1029/2009JD012603',
     url='https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/illimani/illimani2010nh4ann-noaa.txt',
-    dating='Annual layer counting + 210Pb, tritium and volcanic markers, 1800–1998 CE.',
+    dating='Annual layer counting + 210Pb, tritium and volcanic markers, 1800–1998 CE. '
+           'The δ18O series (1771–1998) has its own timescale: ±2 yr in the upper 40 m, ±7 yr near 1900.',
     year_def='Annual layer; black carbon: Aug(Y−1)–Jul(Y) mean of sub-annual samples', in_lmr=False,
-    vars=dict(ions={'NH4': V('NH₄⁺', 'µeq L⁻¹', series(il, 'age_CE', 'nh4_ueq/l'))},
+    vars=dict(d18O=V('δ18O (from δD/8)', '‰ VSMOW', series(dd, 'year', 'd18O')),
+              ions={'NH4': V('NH₄⁺', 'µeq L⁻¹', series(il, 'age_CE', 'nh4_ueq/l'))},
               bc=V('Black carbon (rBC)', 'ng g⁻¹', bc99))))
 
 # 7 Illimani 2017 firn core (Lindau et al. 2021)
