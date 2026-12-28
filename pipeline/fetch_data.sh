@@ -11,12 +11,14 @@ curl -fsSO $CPC/Rnino34.ascii.txt
 T=https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop
 for f in quelccaya/quelccaya2013-noaa.txt \
          quelccaya/mayewski2023/mayewski2023-qu-18_isotopes.txt quelccaya/mayewski2023/mayewski2023-qu-18_ic.txt \
+         quelccaya/q83summ-noaa.txt quelccaya/q83cor1-noaa.txt \
          huascaran/weber2023/weber2023-hs2019.txt huascaran/weber2026/weber2026-dust.txt \
          huascaran/thompson1995-annualt-noaa.txt \
-         illimani/illimani2010nh4ann-noaa.txt \
+         illimani/illimani2010nh4ann-noaa.txt illimani/illimani2019rbc.txt \
          illimani/lindau2021/lindau2021-il2017_isotopes.txt illimani/lindau2021/lindau2021-il2017_ic.txt; do
   curl -fsSO "$T/$f"
 done
+curl -fsSL -o pangaea972729.tab 'https://doi.pangaea.de/10.1594/PANGAEA.972729?format=textfile'
 
 curl -fsS -o ne_50m_admin_0_countries.geojson \
   https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson

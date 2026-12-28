@@ -28,12 +28,16 @@ def mrr(r1, r2, r12, n):
     Z = (np.arctanh(r1) - np.arctanh(r2)) * np.sqrt((n - 3) / (2 * (1 - r12) * h)); return 2 * stats.norm.sf(abs(Z))
 
 VAR = {'ILL99': ('ions', 'NH4')}
+# cores drawn in the 3-D scene (the 1983 Quelccaya and 2015 Illimani cores are only in the 2-D analysis)
+SHORT = {'QUE13': 'Q03', 'QUE18': 'Q18', 'HUACOL': 'HC', 'HUASUM': 'HS', 'HUA93': 'H93', 'ILL99': 'I99', 'ILL17': 'I17'}
 out = {'cores': [], 'meta': {}}
 for c in D['cores']:
+    if c['id'] not in SHORT:
+        continue
     vk = VAR.get(c['id'], ('d18O', None))
     v = c['vars'][vk[0]] if vk[1] is None else c['vars'][vk[0]][vk[1]]
     P = dict(zip(v['years'], v['values']))
-    rec = dict(id=c['id'], short={'QUE13': 'Q03', 'QUE18': 'Q18', 'HUACOL': 'HC', 'HUASUM': 'HS', 'HUA93': 'H93', 'ILL99': 'I99', 'ILL17': 'I17'}[c['id']],
+    rec = dict(id=c['id'], short=SHORT[c['id']],
                name=c['name'], site=c['site'], lat=c['lat'], lon=c['lon'], elev=c['elev'], ref=c['ref'],
                proxy=f"{v['label']} ({v['units']})", years=[v['years'][0], v['years'][-1]])
     # full period vs official CPC

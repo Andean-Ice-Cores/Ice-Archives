@@ -15,7 +15,7 @@
     .lab{font-size:11.5px}.ttl{font-size:12px;font-weight:700}.sm{font-size:10px}.sm:not([fill]){fill:#555}.it{font-style:italic}
     .zero{stroke:#999;stroke-dasharray:2 2}`;
   const SRC_LABEL = { cpc: 'NOAA CPC', ersst: 'ERSST.v6 (recomputed)', lmr: 'LMRv2.1 reconstruction' };
-  const VAR_LABEL = { d18O: 'δ¹⁸O', accum: 'accumulation', dust: 'dust', ions: 'major ions', dexcess: 'd-excess' };
+  const VAR_LABEL = { d18O: 'δ¹⁸O', accum: 'accumulation', dust: 'dust', ions: 'major ions', dexcess: 'd-excess', bc: 'black carbon' };
 
   // ------------------------------------------------------------------ state
   const state = {
@@ -23,7 +23,7 @@
     lag: 0, detrend: false, y0: 1960, y1: 2019, thr: 0.5, runW: 21, theta: 0.01
   };
   const cores = D.cores;
-  const SHORT = { QUE13: 'Q03', QUE18: 'Q18', HUACOL: 'HC', HUASUM: 'HS', HUA93: 'H93', ILL99: 'I99', ILL17: 'I17' };
+  const SHORT = { QUE13: 'Q03', QUE18: 'Q18', QUE83S: '83S', QUE83C: '83C', HUACOL: 'HC', HUASUM: 'HS', HUA93: 'H93', ILL99: 'I99', ILL17: 'I17', ILL15: 'I15' };
   cores.forEach(c => c.short = SHORT[c.id] || c.id.slice(-3));
   const coreById = Object.fromEntries(cores.map(c => [c.id, c]));
 
@@ -354,7 +354,7 @@
       : [[state.mode, 0, 0, narrow ? W : W * 0.58]];
     blocks.forEach(([nm, x0, y0, w]) => mapBlock(svg.append('g').attr('transform', `translate(0,${y0})`), nm, x0, w, H, results));
     if (!split) narrow ? siteList(svg.append('g').attr('transform', `translate(0,${H})`), 8, W - 12, listH, results) : siteList(svg, W * 0.6, W * 0.4 - 4, H, results);
-    d3.select('#note-a').html(`Circles: annual-resolution NCEI cores (fill = Pearson <i>r</i> between ${varTitle(state)} and the ${seasonName(state)} index at lag ${state.lag} yr over ${state.y0}–${state.y1}; heavy outline = p&lt;0.05 after N<sub>eff</sub> correction; open = variable not measured or &lt;8 overlapping years). Triangles: Andean drill sites without annual-resolution NCEI data. Click a core to open its record. Grey relief: ETOPO1; line: 3000 m contour.`);
+    d3.select('#note-a').html(`Circles: annual-resolution cores from NCEI and PANGAEA (fill = Pearson <i>r</i> between ${varTitle(state)} and the ${seasonName(state)} index at lag ${state.lag} yr over ${state.y0}–${state.y1}; heavy outline = p&lt;0.05 after N<sub>eff</sub> correction; open = variable not measured or &lt;8 overlapping years). Triangles: Andean drill sites without annual-resolution NCEI data. Click a core to open its record. Grey relief: ETOPO1; line: 3000 m contour.`);
   }
   function mapBlock(svg, nm, x0, w, H, results) {
     const ext = D.map.ext, g = svg.append('g').attr('transform', `translate(${x0},0)`);
@@ -436,7 +436,7 @@
   }
   function siteList(svg, x0, w, H, results) {
     const g = svg.append('g').attr('transform', `translate(${x0},0)`);
-    g.append('text').attr('class', 'ttl').attr('x', 0).attr('y', 16).text('Cores analysed (annual resolution, NOAA NCEI)');
+    g.append('text').attr('class', 'ttl').attr('x', 0).attr('y', 16).text('Cores analysed (annual resolution, NCEI/PANGAEA)');
     const nar = w < 520, cols = nar ? [0, w * 0.40, w * 0.56, w * 0.70, w * 0.86] : [0, w * 0.44, w * 0.58, w * 0.71, w * 0.85];
     const hy = 38;
     ['Core', 'Lat.', 'Elev.', 'r ONI', 'r RONI'].forEach((t, i) => g.append('text').attr('class', 'sm').attr('font-weight', 700).attr('x', cols[i] + (i ? 40 : 0)).attr('text-anchor', i ? 'end' : 'start').attr('y', hy).text(t));
@@ -568,7 +568,7 @@
           showTip(ev, `<b>${yy}</b> — proxy ${fmt(A.pRaw[i], 2)} ${proxyOf(core, state).units} (z = ${fmt(pz[i])})<br>${cls.join('<br>')}`);
         }).on('mouseleave', hideTip);
     });
-    d3.select('#core-card').html(`<b>${core.name}</b> — ${Math.abs(core.lat).toFixed(2)}°S, ${Math.abs(core.lon).toFixed(2)}°W, ${core.elev} m a.s.l. · ${core.ref}${core.doi ? ` · doi:<a href="https://doi.org/${core.doi}" target="_blank" rel="noopener">${core.doi}</a>` : ''} · <a href="${core.url}" target="_blank" rel="noopener">NCEI data</a><br>Dating: ${core.dating} Year convention: ${core.year_def}.` +
+    d3.select('#core-card').html(`<b>${core.name}</b> — ${Math.abs(core.lat).toFixed(2)}°S, ${Math.abs(core.lon).toFixed(2)}°W, ${core.elev} m a.s.l. · ${core.ref}${core.doi ? ` · doi:<a href="https://doi.org/${core.doi}" target="_blank" rel="noopener">${core.doi}</a>` : ''} · <a href="${core.url}" target="_blank" rel="noopener">${core.archive || 'NCEI'} data</a><br>Dating: ${core.dating} Year convention: ${core.year_def}.` +
       (state.source === 'lmr' && core.in_lmr ? `<br><span class="warn"><b>Circularity warning:</b> Quelccaya δ¹⁸O is in the PAGES2k (2017) network assimilated by LMRv2.1, so LMR-based correlations for this core are not independent.</span>` : ''));
   }
 
@@ -956,7 +956,7 @@
     const src = state.source === 'lmr' ? 'LMRv2.1 multi-proxy reconstruction, 100 members' : state.source === 'ersst' ? 'ERSST.v6-derived indices (1850–present)' : 'NOAA CPC indices';
     void nm;
     const cap = `<b>Figure 1 | ENSO coupling of Andean ice-core ${varTitle(state)} under ONI and RONI.</b> ` +
-      `<b>a</b>, NOAA NCEI Andean ice-core sites (${cores.length} annually resolved records, ${new Set(cores.map(c => c.site)).size} sites) coloured by Pearson <i>r</i> with the ${seasonName(state)} index (${src}), ${state.y0}–${state.y1} CE, lag ${state.lag} yr${state.detrend ? ', detrended' : ''}; inset, site elevation versus latitude. ` +
+      `<b>a</b>, Andean ice-core sites from NOAA NCEI and PANGAEA (${cores.length} annually resolved records, ${new Set(cores.map(c => c.site)).size} sites) coloured by Pearson <i>r</i> with the ${seasonName(state)} index (${src}), ${state.y0}–${state.y1} CE, lag ${state.lag} yr${state.detrend ? ', detrended' : ''}; inset, site elevation versus latitude. ` +
       `<b>b</b>, ${core.name} ${varTitle(state)} (z-score) with ONI and RONI; shading marks El Niño/La Niña years (±${state.thr} ${state.source === 'lmr' ? 'σ' : '°C'}). ` +
       `<b>c</b>, Correlations with significance from effective sample size (r = ${fmt(s.ONI.s?.r)} and ${fmt(s.RONI.s?.r)}). ` +
       `<b>d</b>, El Niño–La Niña composites (95% CI). ` +
@@ -975,7 +975,7 @@
     d3.select('#methods').html(`
       <p><b>ENSO indices.</b> Official NOAA CPC ONI and RONI (<code>oni.ascii.txt</code>, <code>RONI.ascii.txt</code>; ERSST.v6; last value ${D.meta.cpc_last}). Monthly series are assigned to the centre month of each 3-month season (DJF → January). To extend before 1950 we recomputed both indices from the ERSST.v6 grid with CPC’s algorithm: Niño-3.4 (5°N–5°S, 170°–120°W) and the cos(lat)-weighted 20°S–20°N ocean mean; ONI with centred 30-yr base periods updated every 5 yr; RONI = 3-month mean of (Niño-3.4 − tropical mean) anomalies (1991–2020 base) × k, k = ${e.k} matching the Niño-3.4 variance. Verification against CPC (1950–2026, n = ${e.val_oni.n} months): ONI r = ${e.val_oni.r}, RMSE = ${e.val_oni.rmse} °C; RONI r = ${e.val_roni.r}, RMSE = ${e.val_roni.rmse} °C.</p>
       <p><b>Pre-instrumental ENSO.</b> LMRv2.1 (Tardif et al. 2019) offline data assimilation of PAGES2k proxies (corals, tree rings, ice cores, etc.), annual means 1–2000 CE. Reconstructed ONI = member Niño-3.4 with CPC’s centred 30-yr base periods (as for ONI); reconstructed RONI = member Niño-3.4 minus the 20°S–20°N mean SST of the same Monte-Carlo iteration, plus a random draw N(0, σ<sub>T</sub> = ${sk.sigma_T} °C) for the unarchived within-iteration spread of the tropical mean, then variance-rescaled. σ<sub>T</sub> is estimated from the Niño-3.4 box, where box-mean and grid-point spreads are both known (${sk.n_box} independent error regions), scaled by ocean area and doubled for conservatism; the spread between iterations adds ${sk.mc_spread_T} °C. 100 of the 2000 members (20 iterations × 100) are sampled. Skill vs ERSST.v6 annual means (${sk.period}): ONI r = ${sk.r_oni}, RONI r = ${sk.r_roni}, tropical mean r = ${sk.r_t20}; mean ensemble 1σ = ${sk.spread_oni} °C (ONI), ${sk.spread_roni} °C (RONI). Uncertainty is propagated by computing every statistic for each member and pooling with sampling error (Fisher z with N<sub>eff</sub>). Because RONI members are noisier, per-member correlations with RONI are slightly more attenuated than with ONI; compare against the ERSST.v6 overlap (panel f) before interpreting small ΔR. <span class="warn">Quelccaya δ¹⁸O is part of PAGES2k and may be assimilated by LMR (circularity).</span></p>
-      <p><b>Ice cores.</b> Only South American Andean cores archived by NOAA NCEI Paleoclimatology (ice-core data type) with annual resolution overlapping the index record: Quelccaya Summit Dome 2003 core (δ¹⁸O, accumulation, dust, 9 ions; 226–2009 CE), Quelccaya 2018 firn core (2004–2018), Huascarán Col and Summit composites (δ¹⁸O, d-excess, accumulation, dust; 1960–2019), Huascarán 1993 core 2 (δ¹⁸O, particles, NO₃⁻; 1894–1993), Illimani 1999 deep core (NH₄⁺; 1800–1998) and Illimani 2017 firn core (2000–2017). Sub-annual firn samples are averaged into Aug–Jul years. Sajama is archived only at 5-m/100-yr resolution; no Coropuna, Hualcán or Chimborazo records exist in the NCEI ice-core archive (searched Sep 2026); these sites are shown but not analysed.</p>
+      <p><b>Ice cores.</b> Only South American Andean cores publicly archived by NOAA NCEI Paleoclimatology (ice-core data type) or PANGAEA with annual resolution overlapping the index record: Quelccaya Summit Dome 2003 core (δ¹⁸O, accumulation, dust, 9 ions; 226–2009 CE), Quelccaya 2018 firn core (2004–2018), Quelccaya 1983 summit core and core 1 (δ¹⁸O, accumulation, particles; used from 1450, below which single samples span several years; to 1984), Huascarán Col and Summit composites (δ¹⁸O, d-excess, accumulation, dust; 1960–2019), Huascarán 1993 core 2 (δ¹⁸O, particles, NO₃⁻; 1894–1993), Illimani 1999 deep core (NH₄⁺, 1800–1998; black carbon, 1800–1998), Illimani 2017 firn core (2000–2017) and Illimani 2015 firn core (black carbon; 1996–2015; PANGAEA). The three Quelccaya deep cores come from the same ice cap, and the two 1983 cores share their 1984 value, so they are not independent replicates. Sub-annual firn samples are averaged into Aug–Jul years. Sajama is archived only at 5-m/100-yr resolution; no Coropuna, Hualcán or Chimborazo records exist in the NCEI ice-core archive (searched Sep 2026); these sites are shown but not analysed. South of the map (24°S), no public annual series was found for Cerro Tapado, Mercedario, San Valentín or Pío XI, and the Cordillera Darwin firn core (2017–2020) is too short to analyse (searched Dec 2026).</p>
       <p><b>Statistics.</b> Proxy year Y is paired with ENSO year Y − lag (lag &gt; 0: ENSO leads). Optional linear detrending of each series over the analysis window. Pearson r and Spearman ρ; two-sided p from Student-t with N<sub>eff</sub> = n(1 − r₁r₂)/(1 + r₁r₂) (Bretherton et al. 1999), capped at n; Fisher-z 95% CI with N<sub>eff</sub>. ΔR tested with Meng–Rosenthal–Rubin (1992). Composites: ENSO year classified by the CPC episode rule (≥5 consecutive overlapping seasons beyond ±threshold) for DJF; Welch t-test and 4000-shuffle permutation test for El Niño − La Niña. All routines were cross-checked against SciPy/NumPy (24 quantities, max relative error &lt;10⁻⁶; <code>tests/</code>).</p>
       <p><b>Reproduce.</b> <code>python3 pipeline/build_dataset.py</code> regenerates <code>app/data/dataset.js</code> from <code>data/raw/</code> (download script: <code>pipeline/fetch_data.sh</code>). Open <code>app/index.html</code> in any modern browser; no server needed.</p>`);
   }
