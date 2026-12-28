@@ -18,6 +18,7 @@ for f in quelccaya/quelccaya2013-noaa.txt \
          illimani/lindau2021/lindau2021-il2017_isotopes.txt illimani/lindau2021/lindau2021-il2017_ic.txt; do
   curl -fsSO "$T/$f"
 done
+curl -fsSO https://www.ncei.noaa.gov/pub/data/paleo/reconstructions/iso2k/iso2k_directory_LiPD/IC03HOIL.lpd
 curl -fsSL -o pangaea972729.tab 'https://doi.pangaea.de/10.1594/PANGAEA.972729?format=textfile'
 
 curl -fsS -o ne_50m_admin_0_countries.geojson \
