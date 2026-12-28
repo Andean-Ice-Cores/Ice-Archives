@@ -133,7 +133,7 @@
     out.push({ id: 'enso:roni', group: 'ENSO indices', label: `RONI · ${sea} · ${src}`, short: 'RONI', units: '°C', get: Y => ensoGet('roni', Y) });
     out.push({ id: 'enso:t20', group: 'ENSO indices', label: `Tropical-mean SST 20°S–20°N · ${sea} · ${st.source === 'lmr' ? 'LMRv2.1' : 'ERSST.v6'}`, short: 'Trop. SST', units: '°C', get: Y => ensoGet('t20', Y) });
     D.cores.forEach(c => {
-      const add = (key, v) => { const m = new Map(v.years.map((y, i) => [y, v.values[i]])); out.push({ id: `core:${c.id}:${key}`, group: 'Andean ice cores (NOAA NCEI)', label: `${c.name} — ${v.label}`, short: `${c.id} ${v.label}`, units: v.units, get: Y => (m.has(Y) ? m.get(Y) : null) }); };
+      const add = (key, v) => { const m = new Map(v.years.map((y, i) => [y, v.values[i]])); out.push({ id: `core:${c.id}:${key}`, group: 'Andean ice cores (NOAA NCEI, PANGAEA)', label: `${c.name} — ${v.label}`, short: `${c.id} ${v.label}`, units: v.units, get: Y => (m.has(Y) ? m.get(Y) : null) }); };
       Object.entries(c.vars).forEach(([k, v]) => { if (k === 'ions') Object.entries(v).forEach(([ik, iv]) => add('ions:' + ik, iv)); else add(k, v); });
     });
     return out;

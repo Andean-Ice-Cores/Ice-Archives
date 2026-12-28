@@ -265,6 +265,22 @@ cores.append(dict(
                   ('NO3', 'NO₃⁻', 'NO3-'), ('SO4', 'SO₄²⁻', 'SO42-'), ('Cl', 'Cl⁻', 'Cl-'), ('Na', 'Na⁺', 'Na+'),
                   ('K', 'K⁺', 'K+'), ('Mg', 'Mg²⁺', 'Mg2+'), ('Ca', 'Ca²⁺', 'Ca2+')]})))
 
+# Quelccaya 1983 summit core and core 1 (Thompson et al. 1985). Below ~1450 CE single samples span several
+# thermal years (values repeat from year to year), so only the annually resolved part is used. Zeros = no data.
+for fn, cid, nm in [('q83summ-noaa.txt', 'QUE83S', 'summit core'), ('q83cor1-noaa.txt', 'QUE83C', 'core 1')]:
+    q83 = rd(fn)
+    q83[['O18', '>0.63']] = q83[['O18', '>0.63']].replace(0, np.nan)
+    cores.append(dict(
+        id=cid, site='Quelccaya', name=f'Quelccaya {nm} (1983)', lat=-13.93, lon=-70.83, elev=5670,
+        country='Peru', ref='Thompson et al. (1985) Science 229:971', doi='10.1126/science.229.4717.971',
+        url=f'https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/quelccaya/{fn}',
+        dating='Annual layer counting; shown from 1450 CE, where every thermal year has its own sample. '
+               'The 1984 value comes from a snow pit shared by both 1983 cores.',
+        year_def='Thermal year', in_lmr=True,
+        vars=dict(d18O=V('δ18O', '‰ VSMOW', series(q83, 'age_CE', 'O18', 1450)),
+                  accum=V('Accumulation', 'm ice eq. yr⁻¹', series(q83, 'age_CE', 'ACCUM_m', 1450)),
+                  dust=V('Particles > 0.63 µm', 'particles mL⁻¹', series(q83, 'age_CE', '>0.63', 1450)))))
+
 # 3/4 Huascarán Col & Summit composites (Weber et al. 2023) + dust (Weber et al. 2026)
 w23 = rd('weber2023-hs2019.txt')
 wd = rd('weber2026-dust.txt')
@@ -296,15 +312,18 @@ cores.append(dict(
               dust=V('Particles > 0.63 µm', 'particles mL⁻¹', series(t95, 'age_CE', 'part>0.63_HScore2')),
               ions={'NO3': V('NO₃⁻', 'ppb', series(t95, 'age_CE', 'NO3_HScore2'))})))
 
-# 6 Illimani 1999 deep core NH4 (Kellerhals et al. 2010)
+# 6 Illimani 1999 deep core NH4 (Kellerhals et al. 2010) + refractory black carbon (Osmont et al. 2019)
 il = rd('illimani2010nh4ann-noaa.txt')
+bc99 = rd('illimani2019rbc.txt').dropna(subset=['rBC_Illi99'])
+bc99 = hydro_year(bc99[bc99.age_CE >= 1799.5833], 'age_CE', ['rBC_Illi99'])['rBC_Illi99']
 cores.append(dict(
     id='ILL99', site='Illimani', name='Illimani deep core (1999)', lat=-16.6167, lon=-67.7667, elev=6300,
-    country='Bolivia', ref='Kellerhals et al. (2010) JGR 115:D16123', doi='10.1029/2009JD012603',
+    country='Bolivia', ref='Kellerhals et al. (2010) JGR 115:D16123; black carbon: Osmont et al. (2019) Clim. Past 15:579', doi='10.1029/2009JD012603',
     url='https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/illimani/illimani2010nh4ann-noaa.txt',
     dating='Annual layer counting + 210Pb, tritium and volcanic markers, 1800–1998 CE.',
-    year_def='Annual layer', in_lmr=False,
-    vars=dict(ions={'NH4': V('NH₄⁺', 'µeq L⁻¹', series(il, 'age_CE', 'nh4_ueq/l'))})))
+    year_def='Annual layer; black carbon: Aug(Y−1)–Jul(Y) mean of sub-annual samples', in_lmr=False,
+    vars=dict(ions={'NH4': V('NH₄⁺', 'µeq L⁻¹', series(il, 'age_CE', 'nh4_ueq/l'))},
+              bc=V('Black carbon (rBC)', 'ng g⁻¹', bc99))))
 
 # 7 Illimani 2017 firn core (Lindau et al. 2021)
 li = rd('lindau2021-il2017_isotopes.txt'); lc = rd('lindau2021-il2017_ic.txt')
@@ -319,6 +338,18 @@ cores.append(dict(
               ions={k: V(lab, 'ng g⁻¹', g2[c]) for k, lab, c in [
                   ('NO3', 'NO₃⁻', 'NO3-'), ('SO4', 'SO₄²⁻', 'SO42-'), ('Cl', 'Cl⁻', 'Cl-'), ('Na', 'Na⁺', 'Na+'),
                   ('K', 'K⁺', 'K+'), ('Mg', 'Mg²⁺', 'Mg2+'), ('Ca', 'Ca²⁺', 'Ca2+')]})))
+
+# Illimani 2015 firn core, refractory black carbon (Osmont et al. 2019; PANGAEA)
+with open(os.path.join(RAW, 'pangaea972729.tab'), encoding='utf-8') as f:
+    b15 = pd.read_csv(io.StringIO(f.read().split('*/\n', 1)[1]), sep='\t')
+cores.append(dict(
+    id='ILL15', site='Illimani', name='Illimani firn core (2015)', lat=-16.6496, lon=-67.7843, elev=6300,
+    country='Bolivia', ref='Osmont et al. (2019) Clim. Past 15:579', doi='10.5194/cp-15-579-2019',
+    url='https://doi.org/10.1594/PANGAEA.972729', archive='PANGAEA',
+    dating='Annual layer counting, 1995–2015 CE; sub-annual samples averaged into Aug–Jul years.',
+    year_def='Aug(Y−1)–Jul(Y) mean of sub-annual samples', in_lmr=False,
+    vars=dict(bc=V('Black carbon (rBC)', 'ng g⁻¹',
+                   hydro_year(b15, 'Age [a AD/CE]', ['rBC [ng/g]'])['rBC [ng/g]']))))
 
 for c in cores:
     for k, v in list(c['vars'].items()):

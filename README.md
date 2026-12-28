@@ -34,19 +34,22 @@ Optionally: `python3 -m http.server 8765 --directory app` and open <http://local
 | text | Live interpretation of every parameter change, and a **draft figure caption** that updates with the settings. |
 
 Controls: index (ONI / RONI / Split), ENSO source (CPC official, ERSST.v6-extended, LMRv2.1), core, proxy
-(δ¹⁸O, accumulation, dust, 9 major ions, d-excess), ENSO season (DJF, Aug–Jul, Jan–Dec, custom window incl. wrap across
+(δ¹⁸O, accumulation, dust, 9 major ions, d-excess, black carbon), ENSO season (DJF, Aug–Jul, Jan–Dec, custom window incl. wrap across
 the year), lag −2…+2 yr (lag > 0 = ENSO leads the ice), detrending, analysis window, event threshold, running window,
 miscount rate. Every panel exports to **SVG** and **PNG (3×)**; panels c and e also export **CSV**.
 
-## Data (all downloaded from NOAA; nothing is placeholder)
+## Data (all downloaded from NOAA and PANGAEA; nothing is placeholder)
 
 | Record | Variables | Years | Source |
 |---|---|---|---|
 | Quelccaya Summit Dome 2003 core | δ¹⁸O, accumulation, dust, F⁻ Cl⁻ SO₄²⁻ NO₃⁻ Na⁺ NH₄⁺ K⁺ Mg²⁺ Ca²⁺ | 226–2009 | Thompson et al. 2013, NCEI `quelccaya2013-noaa.txt` |
 | Quelccaya 2018 firn core | δ¹⁸O, 7 ions (sub-annual → Aug–Jul years) | 2004–2018 | NCEI `mayewski2023/` |
+| Quelccaya 1983 summit core and core 1 | δ¹⁸O, accumulation, particles | 1450–1984 (older part not annually sampled) | Thompson et al. 1985, NCEI `q83summ-noaa.txt`, `q83cor1-noaa.txt` |
 | Huascarán Col / Summit composites | δ¹⁸O, d-excess, accumulation, dust | 1960–2019 | Weber et al. 2023; dust Weber et al. 2026 |
 | Huascarán 1993 core 2 | δ¹⁸O, particles, NO₃⁻ (thermal Aug–Jul years) | 1894–1993 | Thompson et al. 1995 |
 | Illimani 1999 deep core | NH₄⁺ | 1800–1998 | Kellerhals et al. 2010 |
+| Illimani 1999 deep core | black carbon (sub-annual → Aug–Jul years) | 1800–1998 | Osmont et al. 2019, NCEI `illimani2019rbc.txt` |
+| Illimani 2015 firn core | black carbon (sub-annual → Aug–Jul years) | 1996–2015 | Osmont et al. 2019, PANGAEA 972729 |
 | Illimani 2017 firn core | δ¹⁸O, 7 ions (sub-annual → Aug–Jul years) | 2000–2017 | Lindau et al. 2021 |
 | ONI, RONI | official monthly (3-month) series | 1950–2026 | NOAA CPC `oni.ascii.txt`, `RONI.ascii.txt` (ERSST.v6) |
 | ERSST.v6 grid | ONI and RONI recomputed with CPC's algorithm | 1850–2026 | NOAA PSL |
@@ -57,6 +60,10 @@ means), Coropuna, Hualcán, Chimborazo. They appear on the map as triangles but 
 obtain it (e.g. from the Byrd Center), supply a tab-separated file `data/raw/<site>.txt` with columns
 `age_CE<TAB><variable>…` (one row per year, `NA` for missing), then add a block in `pipeline/build_dataset.py`
 modelled on the Illimani entry (id, site, lat, lon, elevation, reference, variables) and re-run the build.
+
+South of the map (24°S), no public annual series was found for Cerro Tapado, Mercedario, San Valentín or Pío XI, and the
+Cordillera Darwin firn core (2017–2020, British Antarctic Survey) is too short (searched Dec 2026). The 3-D scene still
+shows the original seven cores.
 
 ## Verification
 
@@ -75,8 +82,9 @@ Run: `tests/run_all.sh`. Rebuild data: `pipeline/fetch_data.sh && python3 pipeli
 ## Findings from this dataset (so far)
 
 * **1960–2019, CPC, DJF, lag 0:** Huascarán Col/Summit δ¹⁸O r ≈ 0.58–0.61, Huascarán 1993 core 0.53, Illimani firn
-  0.66, Quelccaya firn 0.55 (all p < 0.05 after N_eff correction); Quelccaya 2003 core only 0.07. ΔR (RONI − ONI) is
-  **+0.00 to +0.03 for every core and never significant**, because ONI and RONI correlate at ≈0.98 in this period.
+  0.66, Quelccaya firn 0.55 (all p < 0.05 after N_eff correction); Quelccaya 2003 core only 0.07. The two
+  Quelccaya 1983 cores give 0.43 and 0.45 over their shorter overlap (1960–1984, p < 0.05). ΔR (RONI − ONI) is
+  **+0.00 to +0.04 for every core and never significant**, because ONI and RONI correlate at ≈0.98 in this period.
   Seven ENSO years change class (e.g. 1992/93: neutral under ONI, El Niño under RONI because of post-Pinatubo cooling).
 * **Decomposition (panel g):** for δ¹⁸O the ENSO-relative term dominates (Huascarán Col β = 0.65, p < 0.001;
   tropical-mean β = −0.08, n.s.): the interannual δ¹⁸O signal is dynamical, *not* tropical-mean — **the central
