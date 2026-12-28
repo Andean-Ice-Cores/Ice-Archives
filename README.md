@@ -56,13 +56,14 @@ miscount rate. Every panel exports to **SVG** and **PNG (3×)**; panels c and e 
 | LMRv2.1 | Niño-3.4 ensemble + SST fields → reconstructed ONI/RONI | 1–2000 | Tardif et al. 2019, NCEI |
 
 **Not available at annual resolution in the NCEI ice-core archive (searched Sep 2026):** Sajama (only 5-m / 100-yr
-means), Coropuna, Hualcán, Chimborazo. They appear on the map as triangles but are not analysed.
-South of the map (24°S), no public annual series was found for Cerro Tapado, Mercedario, San Valentín or Pío XI, and the
-Cordillera Darwin firn core (2017–2020, British Antarctic Survey) is too short (searched Dec 2026). The 3-D scene still
-shows the original seven cores. To add one if you
+means), Coropuna, Hualcán, Chimborazo. They appear on the map as triangles but are not analysed. To add one if you
 obtain it (e.g. from the Byrd Center), supply a tab-separated file `data/raw/<site>.txt` with columns
 `age_CE<TAB><variable>…` (one row per year, `NA` for missing), then add a block in `pipeline/build_dataset.py`
 modelled on the Illimani entry (id, site, lat, lon, elevation, reference, variables) and re-run the build.
+
+South of the map (24°S), no public annual series was found for Cerro Tapado, Mercedario, San Valentín or Pío XI, and the
+Cordillera Darwin firn core (2017–2020, British Antarctic Survey) is too short (searched Dec 2026). The 3-D scene still
+shows the original seven cores.
 
 ## Verification
 
